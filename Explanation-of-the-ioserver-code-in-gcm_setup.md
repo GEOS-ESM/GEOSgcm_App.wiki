@@ -136,14 +136,14 @@ COLLECTIONS: 'geosgcm_prog'
              ::
 ```
 
-So above that would be 13 collections. Now this is not perfect, but it's ... a
+So above that would be 15 collections. Now this is not perfect, but it's ... a
 good estimate. 
 
 #### C720 Example
 
 We have:
 ```
-NUM_HIST_COLLECTIONS = 13
+NUM_HIST_COLLECTIONS = 15
 ```
 
 ### Calculate the total number of oserver PEs
