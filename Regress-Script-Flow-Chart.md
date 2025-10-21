@@ -8,9 +8,9 @@ This page details the process in `gcm_regress.j`. In the below diagram we will a
 flowchart TD
     Start([Start: 20150414 210000<br/>from cap_restart]) --> InitRestarts[Copy Initial Restarts<br/>from EXPDIR]
     
-    InitRestarts --> SetDurations[Set Test Durations:<br/>step1=12hrs 120000<br/>step2=6hrs 060000<br/>step3=6hrs 060000<br/>step4=6hrs 060000<br/>step5=6hrs 060000]
+    InitRestarts --> SetDurations[Set Test Durations:<br/>step1=12hrs<br/>step2=6hrs<br/>step3=6hrs<br/>step4=6hrs<br/>step5=6hrs]
     
-    SetDurations --> CaptureLayout[Capture Original Layout:<br/>NX0 = 4<br/>NY0 = 24<br/>test_NX = 4<br/>test_NY = 12]
+    SetDurations --> CaptureLayout[Capture Original Layout:<br/>NX0 = 4<br/>NY0 = 24]
     
     CaptureLayout --> CheckStartStop{RUN_STARTSTOP<br/>== TRUE?}
     
