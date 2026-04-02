@@ -154,3 +154,37 @@ While SLURM and PBS *can* directly execute Python scripts using a shebang (`#!/u
    * This is the actual job that executes on the compute nodes.
    * It reads the same `experiment.yaml`.
    * It performs all the heavy lifting: copying restarts, parsing dates, generating ExtData, and eventually calling `subprocess.run(["srun", "GEOSgcm.x"])`.
+
+## 6. Recommended Execution Order
+
+To minimize disruption to active users and establish a solid foundation, the refactoring should proceed in the following order:
+
+### Step 1: The Utilities (Low Risk, High Reward)
+Start with the purely functional packages that take inputs and return outputs without modifying the file system or environment. 
+* **Target:** `time_utils/` and `resources/`. 
+* **Integration:** These can be called directly from `gcm_run.j` via short `python -c` snippets or standalone calls (e.g., `set MODEL_NPES = $(python -m resources.cpu_math)`), immediately eliminating the ugly `bc` and `$GEOSBIN/tick` math.
+
+### Step 2: Post-Processing (Safe to Break)
+Next, tackle operations that occur *after* the model has successfully run. If these scripts fail during testing, the model data is still safe and intact.
+* **Target:** `post_processing/`.
+* **Integration:** Replace the messy chunk of code that renames checkpoints, archives tarballs, and moves MOM6/CICE outputs.
+
+### Step 3: The Configuration Foundation
+Before tackling the complex pre-run staging, you need a robust way to interact with `.rc` files.
+* **Target:** `config/` (Specifically `rc_parser.py`).
+* **Integration:** Use this to start safely reading and modifying `CAP.rc` and `AGCM.rc` instead of relying on `sed` and `awk` string replacements.
+
+### Step 4: Data Staging & Restarts (High Complexity)
+With the configuration parser built, you can now tackle the most complex, state-dependent parts of the script.
+* **Target:** `restarts/` and `data_staging/`.
+* **Integration:** Replace the giant `foreach` loops that copy restarts and the logic that splits `saltwater_internal_rst`.
+
+### Step 5: Execution & The Overarching Driver
+At this point, the C-shell script is basically just a skeleton calling Python modules. It is time to replace the skeleton.
+* **Target:** `execution/` and creating the master `gcm_run.py` driver.
+* **Integration:** `gcm_run.j` is retired as the primary execution driver. `gcm_run.py` now runs on the compute nodes, importing and calling all the packages built in Steps 1-4.
+
+### Step 6: The YAML Revolution
+Once the Python execution driver is working seamlessly, introduce the dynamic submission layer.
+* **Target:** `experiment_reader.py` and `submit_run.py`.
+* **Integration:** Introduce the `experiment.yaml` and fully deprecate `gcm_setup`'s role in generating `.j` batch scripts.
