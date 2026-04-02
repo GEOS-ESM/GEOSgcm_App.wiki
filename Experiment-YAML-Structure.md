@@ -18,6 +18,7 @@ job:
   queue: compute
   walltime: "12:00:00"
   qos: "default"
+  scheduler: "SLURM"  # SLURM or PBS
   
 resources:
   # The Python script will automatically compute total cores and nodes 
@@ -34,14 +35,12 @@ resources:
 ```
 
 ### 2. Time Management
-This replaces the `CAP.rc` parsing (`END_DATE`, `JOB_SGMT`, `NUM_SGMT`) and manual `cap_restart` tracking.
+This replaces the `CAP.rc` parsing (`END_DATE`, `JOB_SGMT`, `NUM_SGMT`) and manual `cap_restart` tracking. It uses standard ISO 8601 strings instead of the old "YYYYMMDD hhmmss" packtime format.
 ```yaml
 time:
-  start_date: 20000414
-  start_time: 210000
-  end_date: 20000515
-  end_time: 210000
-  segment_length: 00000100  # 1 month (YYYYMMDD)
+  start_time: "2000-04-14T21:00:00"
+  end_time: "2000-05-15T21:00:00"
+  segment_length: "P1M"     # ISO 8601 duration (1 month)
   heartbeat_dt: 450         # Replaces CAP.rc HEARTBEAT_DT and propagates to MOM/CICE
 ```
 
