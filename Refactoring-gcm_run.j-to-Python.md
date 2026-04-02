@@ -68,47 +68,47 @@ To avoid replacing a C-shell monolith with a Python monolith, the logic will be 
 ### 1. `config/` (Configuration & Parsing)
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
-| `rc_parser.py` | Purely for reading, parsing, and safely modifying GEOS `.rc` files. | Medium/High |
-| `experiment_reader.py` | Validates and reads the new `experiment.yaml`. | Low |
+| [`rc_parser.py`](rc-parser) | Purely for reading, parsing, and safely modifying GEOS `.rc` files. | Medium/High |
+| [`experiment_reader.py`](experiment-reader) | Validates and reads the new `experiment.yaml`. | Low |
 
 ### 2. `time_utils/` (Time Management)
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
-| `clock.py` | The core date/time math (replacing `tick`). | Low |
-| `segmenter.py` | Logic specifically for calculating run segment lengths, month boundaries, and leap years. | Low/Medium |
+| [`clock.py`](clock) | The core date/time math (replacing `tick`). | Low |
+| [`segmenter.py`](segmenter) | Logic specifically for calculating run segment lengths, month boundaries, and leap years. | Low/Medium |
 
 ### 3. `resources/` (Node & Allocation Logic)
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
-| `cpu_math.py` | Calculates `MODEL_NPES` and node requests based on `NX` and `NY`. | Low |
-| `ioserver.py` | Handles the specific node/core math for the IOSERVER allocation. | Low |
+| [`cpu_math.py`](cpu-math) | Calculates `MODEL_NPES` and node requests based on `NX` and `NY`. | Low |
+| [`ioserver.py`](ioserver) | Handles the specific node/core math for the IOSERVER allocation. | Low |
 
 ### 4. `data_staging/` (Pre-run Data Prep)
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
-| `extdata.py` | Generates the `ExtData.rc` file and prunes unused collections (like StratChem or GMI). | Medium |
-| `emissions.py` | Logic for selecting AMIP vs OPS emissions based on the simulation date. | Low/Medium |
-| `boundary_linker.py` | Python replacement for the `linkbcs` shell script. | Medium |
+| [`extdata.py`](extdata) | Generates the `ExtData.rc` file and prunes unused collections (like StratChem or GMI). | Medium |
+| [`emissions.py`](emissions) | Logic for selecting AMIP vs OPS emissions based on the simulation date. | Low/Medium |
+| [`boundary_linker.py`](boundary-linker) | Python replacement for the `linkbcs` shell script. | Medium |
 
 ### 5. `restarts/` (The Restart Management)
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
-| `fetcher.py` | Identifies and copies/links the required initial restarts. Handles face vs tile logic. | High |
-| `saltwater_splitter.py` | The highly specific logic for splitting Saltwater into Openwater/Seaice. | Medium |
-| `archiver.py` | Post-run logic that takes `_checkpoint` files, renames them, strips EXPIDs, and builds the tarballs. | Medium |
+| [`fetcher.py`](fetcher) | Identifies and copies/links the required initial restarts. Handles face vs tile logic. | High |
+| [`saltwater_splitter.py`](saltwater-splitter) | The highly specific logic for splitting Saltwater into Openwater/Seaice. | Medium |
+| [`archiver.py`](archiver) | Post-run logic that takes `_checkpoint` files, renames them, strips EXPIDs, and builds the tarballs. | Medium |
 
 ### 6. `execution/` (Running the Model)
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
-| `mpi_runner.py` | Builds and executes the `srun` / `mpiexec` command. | Low/Medium |
-| `env_builder.py` | Sets up `OMP_NUM_THREADS`, `KMP_AFFINITY`, and stack sizes. | Low |
+| [`mpi_runner.py`](mpi-runner) | Builds and executes the `srun` / `mpiexec` command. | Low/Medium |
+| [`env_builder.py`](env-builder) | Sets up `OMP_NUM_THREADS`, `KMP_AFFINITY`, and stack sizes. | Low |
 
 ### 7. `post_processing/`
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
-| `history_mover.py` | Parses `HISTORY.rc` and moves the collections to the `holding/` directory. | Medium |
-| `ocean_cice_mover.py` | Specifically targets MOM6 and CICE outputs to move them to their respective directories. | Low |
-| `resubmitter.py` | Determines if the run is finished, updates the start times, and submits the next job to the scheduler. | Medium |
+| [`history_mover.py`](history-mover) | Parses `HISTORY.rc` and moves the collections to the `holding/` directory. | Medium |
+| [`ocean_cice_mover.py`](ocean-cice-mover) | Specifically targets MOM6 and CICE outputs to move them to their respective directories. | Low |
+| [`resubmitter.py`](resubmitter) | Determines if the run is finished, updates the start times, and submits the next job to the scheduler. | Medium |
 
 ## 4. Phased Migration Strategy
 
@@ -170,7 +170,7 @@ Next, tackle operations that occur *after* the model has successfully run. If th
 
 ### Step 3: The Configuration Foundation
 Before tackling the complex pre-run staging, you need a robust way to interact with `.rc` files.
-* **Target:** `config/` (Specifically `rc_parser.py`).
+* **Target:** `config/` (Specifically [`rc_parser.py`](rc-parser)).
 * **Integration:** Use this to start safely reading and modifying `CAP.rc` and `AGCM.rc` instead of relying on `sed` and `awk` string replacements.
 
 ### Step 4: Data Staging & Restarts (High Complexity)
@@ -185,7 +185,7 @@ At this point, the C-shell script is basically just a skeleton calling Python mo
 
 ### Step 6: The YAML Revolution
 Once the Python execution driver is working seamlessly, introduce the dynamic submission layer.
-* **Target:** `experiment_reader.py` and `submit_run.py`.
+* **Target:** [`experiment_reader.py`](experiment-reader) and `submit_run.py`.
 * **Integration:** Introduce the `experiment.yaml` and fully deprecate `gcm_setup`'s role in generating `.j` batch scripts.
 
 ---
@@ -196,4 +196,4 @@ Support for running within Singularity containers (which replaces native MPI exe
 ### Execution Package Addition
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
-| `singularity.py` | Wraps the execution in a Singularity sandbox command if requested by the user, managing the complex array of bind paths required by the cluster. | Low |
+| [`singularity.py`](singularity) | Wraps the execution in a Singularity sandbox command if requested by the user, managing the complex array of bind paths required by the cluster. | Low |
