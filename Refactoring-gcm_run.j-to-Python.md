@@ -101,7 +101,6 @@ To avoid replacing a C-shell monolith with a Python monolith, the logic will be 
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
 | `mpi_runner.py` | Builds and executes the `srun` / `mpiexec` command. | Low/Medium |
-| `singularity.py` | Wraps the execution in Singularity if requested. | Low |
 | `env_builder.py` | Sets up `OMP_NUM_THREADS`, `KMP_AFFINITY`, and stack sizes. | Low |
 
 ### 7. `post_processing/`
@@ -188,3 +187,13 @@ At this point, the C-shell script is basically just a skeleton calling Python mo
 Once the Python execution driver is working seamlessly, introduce the dynamic submission layer.
 * **Target:** `experiment_reader.py` and `submit_run.py`.
 * **Integration:** Introduce the `experiment.yaml` and fully deprecate `gcm_setup`'s role in generating `.j` batch scripts.
+
+---
+## Appendix: Singularity Support
+
+Support for running within Singularity containers (which replaces native MPI execution) is currently an experimental feature. In the new architecture, this will exist alongside the standard execution logic:
+
+### Execution Package Addition
+| Module | Responsibilities | Effort Level |
+| :--- | :--- | :--- |
+| `singularity.py` | Wraps the execution in a Singularity sandbox command if requested by the user, managing the complex array of bind paths required by the cluster. | Low |

@@ -78,18 +78,11 @@ replay:
 ```
 
 ### 5. Infrastructure & Environment
-Replaces the templated variables (`@GEOSDIR`, `@SINGULARITY_SANDBOX`, `@SITE`) inserted by `gcm_setup`.
+Replaces the templated variables (`@GEOSDIR`, `@SITE`) inserted by `gcm_setup`.
 ```yaml
 infrastructure:
   site: "NCCS"
   geos_install_dir: "/path/to/GEOSgcm/install"
-  # Support for experimental Singularity runs
-  container:
-    enabled: false
-    sandbox: "/path/to/ubuntu_sandbox"
-    bind_paths:
-      - "/discover/nobackup"
-      - "/gpfsm"
 ```
 
 ### 6. Restarts & Directories
@@ -121,3 +114,17 @@ Then, the user simply runs:
 python submit_run.py experiment.yaml
 ```
 Which reads the YAML, parses the machine architecture, creates a temporary scheduler script, and submits the job.
+
+---
+## Appendix: Singularity Support
+
+Support for Singularity runs can be added back into the configuration as needed:
+```yaml
+infrastructure:
+  container:
+    enabled: true
+    sandbox: "/path/to/ubuntu_sandbox"
+    bind_paths:
+      - "/discover/nobackup"
+      - "/gpfsm"
+```
