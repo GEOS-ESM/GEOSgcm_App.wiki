@@ -94,7 +94,6 @@ To avoid replacing a C-shell monolith with a Python monolith, the logic will be 
 | Module | Responsibilities | Effort Level |
 | :--- | :--- | :--- |
 | [`fetcher.py`](fetcher) | Identifies and copies/links the required initial restarts. Handles face vs tile logic. | High |
-| [`saltwater_splitter.py`](saltwater-splitter) | The highly specific logic for splitting Saltwater into Openwater/Seaice. | Medium |
 | [`archiver.py`](archiver) | Post-run logic that takes `_checkpoint` files, renames them, strips EXPIDs, and builds the tarballs. | Medium |
 
 ### 6. `execution/` (Running the Model)
@@ -185,7 +184,7 @@ Before tackling the complex pre-run staging, you need a robust way to interact w
 ### Step 4: Data Staging & Restarts (High Complexity)
 With the configuration parser built, you can now tackle the most complex, state-dependent parts of the script.
 * **Target:** `restarts/` and `data_staging/`.
-* **Integration:** Replace the giant `foreach` loops that copy restarts and the logic that splits `saltwater_internal_rst`.
+* **Integration:** Replace the giant `foreach` loops that copy restarts.
 
 ### Step 5: Execution & The Overarching Driver
 At this point, the C-shell script is basically just a skeleton calling Python modules. It is time to replace the skeleton.
