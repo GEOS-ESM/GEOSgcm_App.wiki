@@ -1,6 +1,6 @@
 # Designing the `experiment.yaml` File
 
-To fully realize the vision of a dynamic, Python-driven run system, all configuration data currently scattered across `gcm_setup` arguments, templated `@` variables in `gcm_run.j`, `AGCM.rc`, and `CAP.rc` needs to be consolidated into a single source of truth: `experiment.yaml`.
+To fully realize the vision of a dynamic, Python-driven run system (as detailed in [Refactoring gcm_run.j to Python](Refactoring-gcm_run.j-to-Python)), all configuration data currently scattered across `gcm_setup` arguments, templated `@` variables in `gcm_run.j`, `AGCM.rc`, and `CAP.rc` needs to be consolidated into a single source of truth: `experiment.yaml`.
 
 The overarching script (`submit_run.py`) will read this YAML file to dynamically calculate nodes, construct the MPI execution command, configure the model, and submit the job.
 

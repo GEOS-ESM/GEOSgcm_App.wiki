@@ -24,7 +24,7 @@ graph TD
 
 ## 2. The Future Vision: YAML-Driven Submissions
 
-Ultimately, we want to abstract the complexities of the batch scheduler away from the user. Instead of hardcoding PBS or SLURM directives into a templated `.j` script via `gcm_setup`, users will interact with an overriding Python script that reads a single `run_config.yaml`.
+Ultimately, we want to abstract the complexities of the batch scheduler away from the user. Instead of hardcoding PBS or SLURM directives into a templated `.j` script via `gcm_setup`, users will interact with an overriding Python script that reads a single `run_config.yaml` (see [Experiment YAML Structure](Experiment-YAML-Structure) for details on the proposed schema).
 
 * **No More Scheduler Wrangling:** Users won't need to manually edit SLURM `#SBATCH` or PBS `#PBS` directives.
 * **Dynamic Node Calculation:** Changing `NX` and `NY` or toggling the `IOSERVER` will automatically recalculate the required nodes at submit-time, moving this rigid logic out of `gcm_setup`.
