@@ -110,7 +110,16 @@ To avoid replacing a C-shell monolith with a Python monolith, the logic will be 
 | [`ocean_cice_mover.py`](ocean-cice-mover) | Specifically targets MOM6 and CICE outputs to move them to their respective directories. | Low |
 | [`resubmitter.py`](resubmitter) | Determines if the run is finished, updates the start times, and submits the next job to the scheduler. | Medium |
 
-## 4. Phased Migration Strategy
+## 4. Testing Strategy
+
+One of the primary motivations for migrating from C-shell to Python is the ability to rigorously test logic in isolation. As these modules are developed, they **must be accompanied by `pytest` unit tests** wherever possible.
+
+* **Functional Logic:** Packages like `time_utils` and `resources` should have near 100% test coverage, validating edge cases (e.g., leap years, invalid `NX`/`NY` combinations) before integration.
+* **File I/O:** Packages like `config` and `restarts` should utilize `pytest`'s built-in `tmp_path` fixture to simulate reading, modifying, and writing GEOS `.rc` files and dummy restart files, ensuring the underlying file system logic is safe.
+
+Ensuring each granular module has adequate test coverage will guarantee that future modifications do not introduce regressions into the execution workflow.
+
+## 5. Phased Migration Strategy
 
 Replacing a critical run script all at once is risky. We will adopt a 4-phase rollout:
 
@@ -130,7 +139,7 @@ Create `gcm_run.py`, which imports the modules built in Phases 1 & 2.
 Implement the `submit_run.py` wrapper and `run_config.yaml` interface. 
 * This script calculates all MPI/Node requirements dynamically at submit-time, generates a temporary scheduler-compliant (SLURM/PBS) submission script, and submits it directly.
 
-## 5. The Two-Step Submission Architecture
+## 6. The Two-Step Submission Architecture
 
 While SLURM and PBS *can* directly execute Python scripts using a shebang (`#!/usr/bin/env python3`), this is generally discouraged in complex HPC environments. The future paradigm will utilize a **"Two-Step"** submission architecture: a Python script generates a minimal Bash wrapper, which is then submitted to the scheduler.
 
@@ -154,7 +163,7 @@ While SLURM and PBS *can* directly execute Python scripts using a shebang (`#!/u
    * It reads the same `experiment.yaml`.
    * It performs all the heavy lifting: copying restarts, parsing dates, generating ExtData, and eventually calling `subprocess.run(["srun", "GEOSgcm.x"])`.
 
-## 6. Recommended Execution Order
+## 7. Recommended Execution Order
 
 To minimize disruption to active users and establish a solid foundation, the refactoring should proceed in the following order:
 
