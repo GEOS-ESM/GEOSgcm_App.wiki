@@ -33,7 +33,7 @@ Ultimately, we want to abstract the complexities of the batch scheduler away fro
 ```mermaid
 graph TD
     subgraph "Phase 1: Current State"
-        A1[User modifies gcm_setup / gcm_run.j] --> A2[sbatch gcm_run.j]
+        A1[User modifies AGCM.rc / gcm_run.j] --> A2[sbatch gcm_run.j]
         A2 --> A3[Monolithic C-Shell Execution]
     end
 
