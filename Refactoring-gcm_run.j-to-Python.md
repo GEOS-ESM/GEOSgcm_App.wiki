@@ -61,19 +61,41 @@ graph TD
     style C2 fill:#d4edda,stroke:#333,stroke-width:2px
 ```
 
-## 3. Proposed Python Modules
+## 3. Proposed Python Package Structure
 
-To achieve this, the C-shell logic will be parceled out into the following Python modules:
+To avoid replacing a C-shell monolith with a Python monolith, the logic will be parceled out into a granular, package-based directory structure (e.g., `geos_run/`). This ensures each module adheres to the single-responsibility principle.
 
-| Module | Responsibilities | Effort Level |
-| :--- | :--- | :--- |
-| `config_manager.py` | Safely parse and modify `.rc`, `.yaml`, and `.nml` files. Replaces fragile `sed`/`awk` replacements for variables like `END_DATE` and `HEARTBEAT_DT`. | Medium |
-| `resource_calculator.py` | Read `NX`, `NY`, and `IOSERVER` requirements. Interrogate the environment (`$SLURM_NTASKS`) to verify resources. *Will eventually handle dynamic node scaling.* | Low |
-| `time_manager.py` | Calculate offsets, segment bounds, and handle leap years/month boundaries using Python's `datetime`, replacing `$GEOSBIN/tick`. | Low/Medium |
-| `restart_manager.py` | Parse configs for expected restarts, link files, detect mime-types, handle saltwater splitting, rename checkpoints, and tar archives. | High |
-| `extdata_manager.py` | Select AMIP vs OPS emissions, dynamically rename unused ExtData configurations, and generate `ExtData.rc`. | Medium |
-| `execution_manager.py` | Determine context (Native/Singularity), set MPI/OpenMP variables, and execute `GEOSgcm.x` safely using Python's `subprocess` module. | Low |
-| `post_processor.py` | Parse `HISTORY.rc`, move component outputs (MOM/CICE) to standard directories, trigger post-processing, and resubmit the job. | Medium |
+### 1. `config/` (Configuration & Parsing)
+* `rc_parser.py`: Purely for reading, parsing, and safely modifying GEOS `.rc` files.
+* `experiment_reader.py`: Validates and reads the new `experiment.yaml`.
+
+### 2. `time_utils/` (Time Management)
+* `clock.py`: The core date/time math (replacing `tick`).
+* `segmenter.py`: Logic specifically for calculating run segment lengths, month boundaries, and leap years.
+
+### 3. `resources/` (Node & Allocation Logic)
+* `cpu_math.py`: Calculates `MODEL_NPES` and node requests based on `NX` and `NY`.
+* `ioserver.py`: Handles the specific node/core math for the IOSERVER allocation.
+
+### 4. `data_staging/` (Pre-run Data Prep)
+* `extdata.py`: Generates the `ExtData.rc` file and prunes unused collections (like StratChem or GMI).
+* `emissions.py`: Logic for selecting AMIP vs OPS emissions based on the simulation date.
+* `boundary_linker.py`: Python replacement for the `linkbcs` shell script.
+
+### 5. `restarts/` (The Restart Management)
+* `fetcher.py`: Identifies and copies/links the required initial restarts.
+* `saltwater_splitter.py`: The highly specific logic for splitting Saltwater into Openwater/Seaice.
+* `archiver.py`: Post-run logic that takes `_checkpoint` files, renames them, strips EXPIDs, and builds the tarballs.
+
+### 6. `execution/` (Running the Model)
+* `mpi_runner.py`: Builds and executes the `srun` / `mpiexec` command.
+* `singularity.py`: Wraps the execution in Singularity if requested.
+* `env_builder.py`: Sets up `OMP_NUM_THREADS`, `KMP_AFFINITY`, and stack sizes.
+
+### 7. `post_processing/`
+* `history_mover.py`: Parses `HISTORY.rc` and moves the collections to the `holding/` directory.
+* `ocean_cice_mover.py`: Specifically targets MOM6 and CICE outputs to move them to their respective directories.
+* `resubmitter.py`: Determines if the run is finished, updates the start times, and submits the next job to the scheduler.
 
 ## 4. Phased Migration Strategy
 
