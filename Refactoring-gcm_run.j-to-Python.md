@@ -66,36 +66,50 @@ graph TD
 To avoid replacing a C-shell monolith with a Python monolith, the logic will be parceled out into a granular, package-based directory structure (e.g., `geos_run/`). This ensures each module adheres to the single-responsibility principle.
 
 ### 1. `config/` (Configuration & Parsing)
-* `rc_parser.py`: Purely for reading, parsing, and safely modifying GEOS `.rc` files.
-* `experiment_reader.py`: Validates and reads the new `experiment.yaml`.
+| Module | Responsibilities | Effort Level |
+| :--- | :--- | :--- |
+| `rc_parser.py` | Purely for reading, parsing, and safely modifying GEOS `.rc` files. | Medium/High |
+| `experiment_reader.py` | Validates and reads the new `experiment.yaml`. | Low |
 
 ### 2. `time_utils/` (Time Management)
-* `clock.py`: The core date/time math (replacing `tick`).
-* `segmenter.py`: Logic specifically for calculating run segment lengths, month boundaries, and leap years.
+| Module | Responsibilities | Effort Level |
+| :--- | :--- | :--- |
+| `clock.py` | The core date/time math (replacing `tick`). | Low |
+| `segmenter.py` | Logic specifically for calculating run segment lengths, month boundaries, and leap years. | Low/Medium |
 
 ### 3. `resources/` (Node & Allocation Logic)
-* `cpu_math.py`: Calculates `MODEL_NPES` and node requests based on `NX` and `NY`.
-* `ioserver.py`: Handles the specific node/core math for the IOSERVER allocation.
+| Module | Responsibilities | Effort Level |
+| :--- | :--- | :--- |
+| `cpu_math.py` | Calculates `MODEL_NPES` and node requests based on `NX` and `NY`. | Low |
+| `ioserver.py` | Handles the specific node/core math for the IOSERVER allocation. | Low |
 
 ### 4. `data_staging/` (Pre-run Data Prep)
-* `extdata.py`: Generates the `ExtData.rc` file and prunes unused collections (like StratChem or GMI).
-* `emissions.py`: Logic for selecting AMIP vs OPS emissions based on the simulation date.
-* `boundary_linker.py`: Python replacement for the `linkbcs` shell script.
+| Module | Responsibilities | Effort Level |
+| :--- | :--- | :--- |
+| `extdata.py` | Generates the `ExtData.rc` file and prunes unused collections (like StratChem or GMI). | Medium |
+| `emissions.py` | Logic for selecting AMIP vs OPS emissions based on the simulation date. | Low/Medium |
+| `boundary_linker.py` | Python replacement for the `linkbcs` shell script. | Medium |
 
 ### 5. `restarts/` (The Restart Management)
-* `fetcher.py`: Identifies and copies/links the required initial restarts.
-* `saltwater_splitter.py`: The highly specific logic for splitting Saltwater into Openwater/Seaice.
-* `archiver.py`: Post-run logic that takes `_checkpoint` files, renames them, strips EXPIDs, and builds the tarballs.
+| Module | Responsibilities | Effort Level |
+| :--- | :--- | :--- |
+| `fetcher.py` | Identifies and copies/links the required initial restarts. Handles face vs tile logic. | High |
+| `saltwater_splitter.py` | The highly specific logic for splitting Saltwater into Openwater/Seaice. | Medium |
+| `archiver.py` | Post-run logic that takes `_checkpoint` files, renames them, strips EXPIDs, and builds the tarballs. | Medium |
 
 ### 6. `execution/` (Running the Model)
-* `mpi_runner.py`: Builds and executes the `srun` / `mpiexec` command.
-* `singularity.py`: Wraps the execution in Singularity if requested.
-* `env_builder.py`: Sets up `OMP_NUM_THREADS`, `KMP_AFFINITY`, and stack sizes.
+| Module | Responsibilities | Effort Level |
+| :--- | :--- | :--- |
+| `mpi_runner.py` | Builds and executes the `srun` / `mpiexec` command. | Low/Medium |
+| `singularity.py` | Wraps the execution in Singularity if requested. | Low |
+| `env_builder.py` | Sets up `OMP_NUM_THREADS`, `KMP_AFFINITY`, and stack sizes. | Low |
 
 ### 7. `post_processing/`
-* `history_mover.py`: Parses `HISTORY.rc` and moves the collections to the `holding/` directory.
-* `ocean_cice_mover.py`: Specifically targets MOM6 and CICE outputs to move them to their respective directories.
-* `resubmitter.py`: Determines if the run is finished, updates the start times, and submits the next job to the scheduler.
+| Module | Responsibilities | Effort Level |
+| :--- | :--- | :--- |
+| `history_mover.py` | Parses `HISTORY.rc` and moves the collections to the `holding/` directory. | Medium |
+| `ocean_cice_mover.py` | Specifically targets MOM6 and CICE outputs to move them to their respective directories. | Low |
+| `resubmitter.py` | Determines if the run is finished, updates the start times, and submits the next job to the scheduler. | Medium |
 
 ## 4. Phased Migration Strategy
 
