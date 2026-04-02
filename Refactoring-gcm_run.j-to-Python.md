@@ -94,3 +94,27 @@ Create `gcm_run.py`, which imports the modules built in Phases 1 & 2.
 ### Phase 4: YAML-Driven Submission
 Implement the `submit_run.py` wrapper and `run_config.yaml` interface. 
 * This script calculates all MPI/Node requirements dynamically at submit-time, generates a temporary scheduler-compliant (SLURM/PBS) submission script, and submits it directly.
+
+## 5. The Two-Step Submission Architecture
+
+While SLURM and PBS *can* directly execute Python scripts using a shebang (`#!/usr/bin/env python3`), this is generally discouraged in complex HPC environments. The future paradigm will utilize a **"Two-Step"** submission architecture: a Python script generates a minimal Bash wrapper, which is then submitted to the scheduler.
+
+### Why not submit Python directly?
+1. **The Environment Activation Problem:** GEOS requires specific modules to be loaded (`source $GEOSBIN/g5_modules`) *before* the Python interpreter starts so that Python has access to the right libraries (like `netCDF4`, `mpi4py`, or `yaml`). Submitting a Python script directly makes it very difficult to reliably establish this environment pre-execution.
+2. **Debugging and Transparency:** When a Python script dynamically generates a Bash script (`submit.sh`) and submits it, it leaves behind an artifact. If a job fails or gets stuck in the queue, a user or admin can `cat submit.sh` to see exactly what SLURM directives were requested and what environment was loaded.
+
+### The Recommended Workflow
+
+1. **`submit_run.py` (Runs on the Head Node):**
+   * Reads `experiment.yaml`.
+   * Calculates required nodes, cores, and topologies based on the YAML and the machine architecture.
+   * Generates a minimal text file (`run_script.sh`) containing the `#SBATCH` / `#PBS` tags, the `source g5_modules` line, and the execution command (`python3 gcm_run.py experiment.yaml`).
+   * Calls `subprocess.run(["sbatch", "run_script.sh"])` (or `qsub`).
+
+2. **`run_script.sh` (The Submitted Artifact):**
+   * A minimal, generated Bash script that acts purely as the scheduler interface and environment loader.
+
+3. **`gcm_run.py` (Runs on the Compute Node):**
+   * This is the actual job that executes on the compute nodes.
+   * It reads the same `experiment.yaml`.
+   * It performs all the heavy lifting: copying restarts, parsing dates, generating ExtData, and eventually calling `subprocess.run(["srun", "GEOSgcm.x"])`.
