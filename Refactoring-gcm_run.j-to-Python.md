@@ -39,10 +39,10 @@ graph TD
 
     subgraph "Phase 2: Hybrid Transition"
         B1[sbatch gcm_run.j] --> B2[C-Shell Master Script]
-        B2 --> B3[Python: resources.cpu_math]
-        B2 --> B4[Python: restarts.fetcher]
-        B2 --> B5[Python: time_utils.segmenter]
-        B2 --> B6[Python: config.rc_parser]
+        B2 --> B3[Python: resources/*]
+        B2 --> B4[Python: config/*]
+        B2 --> B5[Python: time_utils/*]
+        B2 --> B6[...other Python packages]
     end
 
     subgraph "Phase 3 & 4: Final State (YAML-Driven)"
