@@ -87,7 +87,7 @@ If we agree on the above (dynamic) directory tree, we will make code modificatio
 
 ## `gcm_run.j`
 
-We present here the tasks of the `gcm_run.j` script (written in C-shell). 
+We present here the tasks of the `gcm_run.j` script (written in Bash-shell). 
 Our goals is to find out how to convert `gcm_run.j` (or most of it) into Python.
 
 `gcm_run.j` mainly performs the following:
@@ -117,7 +117,7 @@ We also list the variables needed by each task and what it produces.
 We highlight the variables/parameters that will either be part of 
 a YAML file or the dictionary member variable.
 
-### Set parameters and environment variables (C-shell?)
+### Set parameters and environment variables (Bash-shell?)
 
 - `SITE`
 - `GEOSDIR`
@@ -172,7 +172,7 @@ a YAML file or the dictionary member variable.
 - Need the variables: EXPDIR
 - Set the variable: `collections`
 
-### Link boundary datasets (C-Shell)
+### Link boundary datasets (Bash-Shell)
 - Set the variables: `BCSDIR`, `SSTDIR`, `BCRSLV`, `BCTAG`, `EMISSIONS`
 
 ### Setup executable (Python)
@@ -189,7 +189,7 @@ a YAML file or the dictionary member variable.
 - Loop over `counter` to perform:
    - **Saltwater restart (Python)**
    - **Replay settings (Python)**
-   - **OpenMP Settings (C-Shell, Python?)**
+   - **OpenMP Settings (Bash-Shell, Python?)**
    - **Run GEOSgcm (C-Shell, Python?)**
    - **Checkpoints (Python)**
       - Set the variable: `edate`
@@ -203,7 +203,7 @@ a YAML file or the dictionary member variable.
       - Need the variables: `END_DATE`, `counter`, `NUM_SGMT`
 
 
-### Re-submit job (C-Shell, Python)
+### Re-submit job (Bash-Shell, Python)
 Need the variables: `GCMEMIP`, `EXPDIR`, `RSTDATE`, `HOMDIR`
 
 
