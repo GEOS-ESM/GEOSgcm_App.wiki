@@ -97,6 +97,26 @@ Our goals is to find out how to convert `gcm_run.j` (or most of it) into Python.
 - Check processor decomposition
 - Monitor the clock
 
+We envision two options:
+- __Option 1__: Have a YAML file to store variables as they are created. 
+   There will then be a collection of Python scripts (for the tasks listed below)
+   that are called sequentially.
+- __Option 2__: Write a Python class which has a dictionary as a member variable. 
+   The dictionary will store all the needed parameters. The methods of the class
+   will then be for performing specific tasks (as listed below).
+
+Regardless of the option, it will be important to write a Python code
+which workflow is easy to understand and modify, that is well documented
+and that is maintainable.
+
+Below are the current tasks done in `gcm_run.j`. 
+The name of each task provides a description of what is to be accomplished.
+We suggest if the each task can be converted into Python or should remain
+in C-shell. 
+We also list the variables needed by each task and what it produces.
+We highlight the variables/parameters that will either be part of 
+a YAML file or the dictionary member variable.
+
 ### Set parameters and environment variables (C-shell?)
 
 - `SITE`
