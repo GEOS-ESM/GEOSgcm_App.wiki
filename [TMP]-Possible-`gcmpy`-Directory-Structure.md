@@ -84,3 +84,107 @@ If we agree on the above (dynamic) directory tree, we will make code modificatio
 - Add `logging` features.
 - Create low-level utility functions mimicking `sed` and `awk` commands. This will be the beginning of the process to add Python functionality into `gcm_run.j` and similar scripts.
 - Etc.
+
+## `gcm_run.j`
+
+We present here the tasks of the `gcm_run.j` script (written in C-shell). 
+Our goals is to find out how to convert `gcm_run.j` (or most of it) into Python.
+
+`gcm_run.j` mainly performs the following:
+- Set up environment variables
+- Read `rc` files to set parameters
+- Create folders and move files
+- Check processor decomposition
+- Monitor the clock
+
+### Set parameters and environment variables (C-shell?)
+
+- `SITE`
+- `GEOSDIR`
+- `GEOSBIN`
+- `GEOSETC`
+- `GEOSUTIL`
+- Source the g5_module file
+- LD_LIBRARY_PATH
+- PATH
+- RUN_CMD
+- `EXPID`
+- `EXPDIR`
+- `HOMDIR`
+- RSTDATEnn
+- GCMEMIP
+
+### Set MPI environment variables (C-Shell)
+
+
+### Create experiment sub-directories (Python)
+- Need the variables: `EXPDIR`, `GCMEMIP`, `RSTDATE`
+- Set the variable: `SCRDIR_NAME`
+
+## Handling of TSE_TMPDIR (C-Shell and Python?)
+
+- Need the variableS: `EXPDIR`, `SCRDIR_NAME`, `TSE_TMPDIR`
+- Set the variable: `SCRDIR`
+
+
+### Set experiment run parameters (Python)
+
+- Need the variable: `HOMDIR`
+- Need the SLURM variables: SLURM_NTASKS, PBS_NODEFILE, SLURM_NTASKS_PER_NODE, SLURM_CPUS_ON_NODE
+- Set the variables:
+   - `NX`, `NY`
+   - `AGCM_IM`, `AGCM_JM`, `AGCM_LM`
+   - `OGCM_IM`, `OGCM_JM`
+   - `NCPUS`, `MODEL_NPES`, `TOTAL_NODES`, `TOTAL_NPES`, `NUM_MODEL_NODES`
+   - `GIGATRAJ`
+
+### GCMEMIP Setup (Python)
+- Need the variables: `GCMEMIP`, `EXPDIR`, `RSTDATE`, `HOMDIR`, `GEOSBIN`, `AGCM_IM`, `AGCM_LM`
+- Run the Python script: **remap_restarts.py**
+- Run the script: **stripname** (to be converted to Python?)
+
+
+### Move files to scratch directory (Python)
+- Need the variables: `EXPDIR`, `GIGATRAJ`, `HOMDIR`, `GEOSBIN`, `GCMEMIP`
+- Set the variables: `END_DATE`, `NUM_SGMT`, `FSEGMENT`, `USE_SHMEM`
+
+### HISTORY collection directories (Python)
+- Need the variables: EXPDIR
+- Set the variable: `collections`
+
+### Link boundary datasets (C-Shell)
+- Set the variables: `BCSDIR`, `SSTDIR`, `BCRSLV`, `BCTAG`, `EMISSIONS`
+
+### Setup executable (Python)
+- Need the variables: `EXPDIR`, `SRCDIR`
+- Set the variable: `GEOSEXE`
+
+### Get RESTARTS (Python)
+- Need the variables: `GCMEMIP`, `EXPDIR`, `SCRDIR`, `RSTDATE`, `GCMVER`
+- Set the variable: `wavewatch`
+
+### Loop to run the model 
+- Might need to convert the scripts **RmShmKeys_sshmpi.csh** and **stripname** into Python. 
+- Need the variables: `SCRDIR`, `GEOSBIN`, `EXPDIR`, `HOMDIR`, `FSEGMENT`, `wavewatch`, `EXPID`, `GCMVER`, `BCTAG`, `BCRSLV`
+- Loop over `counter` to perform:
+   - **Saltwater restart (Python)**
+   - **Replay settings (Python)**
+   - **OpenMP Settings (C-Shell, Python?)**
+   - **Run GEOSgcm (C-Shell, Python?)**
+   - **Checkpoints (Python)**
+      - Set the variable: `edate`
+   - **Tar archived restarts (Python)**
+   - **Move HISTORY files (Python)**
+      - Need the variables: `SRCDIR`, `EXPDIR` and `collections`
+   - **Post-processing and forecast (Python)**
+      - Might need to convert the scripts **gcmpost.script** and **gcm_forecast.setup** into Python.
+      - Need the variables: `EXPDIR`, `FSEGMENT`
+   - **Update iteration counter (Python)**
+      - Need the variables: `END_DATE`, `counter`, `NUM_SGMT`
+
+
+### Re-submit job (C-Shell, Python)
+Need the variables: `GCMEMIP`, `EXPDIR`, `RSTDATE`, `HOMDIR`
+
+
+
