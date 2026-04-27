@@ -1,4 +1,4 @@
-This document is to propose making the `gcmpy` tool a Python package.
+This document is to propose making the `gcm_scripts` tool a Python package.
 It will then be a flexible, maintainable and well documented tool that is used not only to create a GEOS experiment directory (`gcm_setup.py`) but also to automatically manipulate any configuration setting (for instance change the number processors) after the experiment directory is already created.
 
 ## Directory tree
@@ -6,50 +6,55 @@ It will then be a flexible, maintainable and well documented tool that is used n
 A possible directory structure will look like:
 
 ```
-|____gcm_setup.py
-|____CMakeLists.txt
-|____doc
-| |____CMakeLists.txt
-| |____README.md
-|____test
+|____gcmpy_tests
 | |____CMakeLists.txt
 | |______init__.py
-| |____src
+| |____gcmpy
+| | |____run_tools
+| | | |____CMakeLists.txt
+| | | |____test_cap_files_ops.py
+| | | |______init__.py
 | | |____CMakeLists.txt
 | | |______init__.py
 | | |____utils
 | | | |____test_path_ops.py
+| | | |____test_clock_ops.py
 | | | |____CMakeLists.txt
 | | | |______init__.py
 | | | |____test_run_cmd_ops.py
-| | | |____test_time_ops.py
+| | | |____test_file_ops.py
 | | | |____test_regex_ops.py
-|____README.md
-|____src
+|____gcm_create_dirs.py
+|____gcm_setup.py
+|____CMakeLists.txt
+|____gcmpy_doc
 | |____CMakeLists.txt
-| |______init__.py
+| |____README.md
+|____README.md
+|____gcmpy
+| |____run_tools
+| | |____scratchdir_ops.py
+| | |____agcm_file_ops.py
+| | |____CMakeLists.txt
+| | |____history_file_ops.py
+| | |______init__.py
+| | |____cap_files_ops.py
+| | |____cpu_node_ops.py
+| | |____restart_file_ops.py
 | |____utils
-| | |____time_ops.py
 | | |____path_ops.py
 | | |____run_cmd_ops.py
 | | |____CMakeLists.txt
 | | |______init__.py
+| | |____slurm_ops.py
 | | |____regex_ops.py
 | | |____yaml_ops.py
 | | |____logger_ops.py
+| | |____strip_name.py
+| | |____file_ops.py
 | | |____color_ops.py
-| |____config
-| | |____gocart.yaml
-| | |____CMakeLists.txt
-| | |______init__.py
-| | |____exp_setup.yaml
-| | |____load_questions.py
-| | |____ocean_model.yaml
-| | |____land_model.yaml
-| | |____mpi_config.yaml
-| | |____atmospheric_model.yaml
-| | |____directory_setup.yaml
-| |____setup
+| | |____clock_ops.py
+| |____setup_tools
 | | |____atmosphere.py
 | | |____setup_main.py
 | | |____setup_envs.py
@@ -57,21 +62,37 @@ A possible directory structure will look like:
 | | |______init__.py
 | | |____geos_ops.py
 | | |____land.py
+| | |____config
+| | | |____gocart.yaml
+| | | |____CMakeLists.txt
+| | | |______init__.py
+| | | |____exp_setup.yaml
+| | | |____load_questions.py
+| | | |____ocean_model.yaml
+| | | |____land_model.yaml
+| | | |____mpi_config.yaml
+| | | |____atmospheric_model.yaml
+| | | |____directory_setup.yaml
 | | |____process_questions.py
 | | |____generate_question.py
 | | |____ocean.py
 | | |____clone.py
 | | |____gocart.py
+| |____geos_settings
+| | |____horizontal_resolution.py
+| | |____computing_sites.py
+| | |____CMakeLists.txt
+| | |______init__.py
 ```
 
 
 Here are a few remarks:
 
 - At the highest level, users will only see what they need, i.e., the setting action scripts such as `gcm_setup.py`. Each of the scripts will contain only a few calls performing high-level operations.
-- The heavy lifting is done in the `src` folder that has the subdirectories:
+- The heavy lifting is done in the `gcmpy` folder that has the subdirectories:
     - `utils`: will have all the low-level and reusable utility functions needed by different components of the tool.
     - `setup_action`: will have all classes, functions and configuration files needed to run the setup actions (such as `gcm_setup.py`).
-- As far as possible, we will create unit tests (in the `test` folder) to validate any function created in the tool.
+- As far as possible, we will create unit tests (in the `gcmpy_tests` folder) to validate any function created in the tool.
 
 ## Process
 
