@@ -1,4 +1,4 @@
-# `restarts/fetcher.py`
+# `restarts/stage_restarts.py`
 
 Identifies and copies/links the required initial restarts. Handles face vs tile logic.
 
