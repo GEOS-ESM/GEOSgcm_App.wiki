@@ -1,22 +1,18 @@
-Welcome to the GEOSgcm_App wiki!
+# GEOSgcm_App Wiki
 
-These pages document **gcmpy**, the Python system for setting up GEOS GCM
-experiments and running the model, as it exists on the `feature/gcm_scripts`
-branch. Start with the **[gcmpy Guide](gcmpy-Guide)**.
+GEOSgcm_App holds the application layer of the GEOS GCM: the `GEOSgcm.x`
+driver, the resource-file and HISTORY templates, and the scripts that create
+experiments and run, post-process, archive and plot them.
 
-## For users
+Repository: https://github.com/GEOS-ESM/GEOSgcm_App
 
-- [Quick Start](gcmpy-Quick-Start)
-- [Creating an Experiment](gcmpy-Creating-an-Experiment)
-- [Running the Model](gcmpy-Running-the-Model)
-- [Run YAML Reference](gcmpy-Run-YAML-Reference)
-- [Troubleshooting](gcmpy-Troubleshooting)
+## Contents
 
-## For developers
+### gcmpy: Python experiment setup and model run system
 
-- [Developer Guide](gcmpy-Developer-Guide)
-- [New Features in PR #935](gcmpy-New-Features-PR-935)
+The Python replacement for the csh `gcm_setup` / `gcm_run.j` workflow
+(currently on the `feature/gcm_scripts` branch).
 
-The pages are mirrored from
-[`gcmpy/gcmpy_doc/`](https://github.com/GEOS-ESM/GEOSgcm_App/tree/feature/gcm_scripts/gcmpy/gcmpy_doc)
-in the repository. Make changes there, then copy them here.
+➡ **[gcmpy Guide](gcmpy-Guide)**: quick start, creating experiments,
+running the model, run YAML reference, troubleshooting, developer guide,
+and the PR #935 feature notes.
