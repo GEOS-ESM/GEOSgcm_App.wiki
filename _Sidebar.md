@@ -1,11 +1,6 @@
 **[Home](Home)**
 
-**gcmpy**
-- [Guide](gcmpy-Guide)
-- [Quick Start](gcmpy-Quick-Start)
-- [Creating an Experiment](gcmpy-Creating-an-Experiment)
-- [Running the Model](gcmpy-Running-the-Model)
-- [Run YAML Reference](gcmpy-Run-YAML-Reference)
-- [Troubleshooting](gcmpy-Troubleshooting)
-- [Developer Guide](gcmpy-Developer-Guide)
-- [New Features (PR #935)](gcmpy-New-Features-PR-935)
+**gcmpy** (docs in the repo)
+- [Documentation index](https://github.com/GEOS-ESM/GEOSgcm_App/blob/feature/gcm_scripts/docs/gcmpy/README.md)
+- [Quick Start](https://github.com/GEOS-ESM/GEOSgcm_App/blob/feature/gcm_scripts/docs/gcmpy/Quick-Start.md)
+- [Developer Guide](https://github.com/GEOS-ESM/GEOSgcm_App/blob/feature/gcm_scripts/docs/gcmpy/Developer-Guide.md)
